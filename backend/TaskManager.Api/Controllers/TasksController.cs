@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TaskManager.Api.Data;
-using TaskManager.Api.DTOs;
+using TaskManager.Api.DTOs.Input;
+using TaskManager.Api.DTOs.Output;
 using TaskManager.Api.Extensions;
 using TaskManager.Api.Models;
 
@@ -12,7 +13,7 @@ namespace TaskManager.Api.Controllers;
 public class TasksController(AppDbContext dbContext) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<TaskDto>>> GetTasks([FromQuery] string? status)
+    public async Task<ActionResult<IEnumerable<TaskOutputDto>>> GetTasks([FromQuery] string? status)
     {
         var query = dbContext.Tasks.AsNoTracking().AsQueryable();
 
@@ -28,7 +29,7 @@ public class TasksController(AppDbContext dbContext) : ControllerBase
 
         var tasks = await query
             .OrderByDescending(t => t.FechaCreacion)
-            .Select(t => new TaskDto(
+            .Select(t => new TaskOutputDto(
                 t.Id,
                 t.Titulo,
                 t.Descripcion,
@@ -41,11 +42,11 @@ public class TasksController(AppDbContext dbContext) : ControllerBase
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<TaskDto>> GetTaskById(int id)
+    public async Task<ActionResult<TaskOutputDto>> GetTaskById(int id)
     {
         var task = await dbContext.Tasks.AsNoTracking()
             .Where(t => t.Id == id)
-            .Select(t => new TaskDto(
+            .Select(t => new TaskOutputDto(
                 t.Id,
                 t.Titulo,
                 t.Descripcion,
@@ -60,7 +61,7 @@ public class TasksController(AppDbContext dbContext) : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<TaskDto>> CreateTask([FromBody] CreateTaskRequest request)
+    public async Task<ActionResult<TaskOutputDto>> CreateTask([FromBody] CreateTaskInputDto request)
     {
         if (!TaskStatusExtensions.TryParseStatus(request.Estado, out var parsedStatus))
         {
@@ -85,12 +86,12 @@ public class TasksController(AppDbContext dbContext) : ControllerBase
         dbContext.Tasks.Add(task);
         await dbContext.SaveChangesAsync();
 
-        var dto = new TaskDto(task.Id, task.Titulo, task.Descripcion, task.Estado.ToApiValue(), task.IdUsuario, task.FechaCreacion);
+        var dto = new TaskOutputDto(task.Id, task.Titulo, task.Descripcion, task.Estado.ToApiValue(), task.IdUsuario, task.FechaCreacion);
         return CreatedAtAction(nameof(GetTaskById), new { id = task.Id }, dto);
     }
 
     [HttpPut("{id:int}")]
-    public async Task<ActionResult<TaskDto>> UpdateTask(int id, [FromBody] UpdateTaskRequest request)
+    public async Task<ActionResult<TaskOutputDto>> UpdateTask(int id, [FromBody] UpdateTaskInputDto request)
     {
         if (!TaskStatusExtensions.TryParseStatus(request.Estado, out var parsedStatus))
         {
@@ -116,7 +117,7 @@ public class TasksController(AppDbContext dbContext) : ControllerBase
 
         await dbContext.SaveChangesAsync();
 
-        var dto = new TaskDto(task.Id, task.Titulo, task.Descripcion, task.Estado.ToApiValue(), task.IdUsuario, task.FechaCreacion);
+        var dto = new TaskOutputDto(task.Id, task.Titulo, task.Descripcion, task.Estado.ToApiValue(), task.IdUsuario, task.FechaCreacion);
         return Ok(dto);
     }
 

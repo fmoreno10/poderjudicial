@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace TaskManager.Api.DTOs;
+namespace TaskManager.Api.DTOs.Input;
 
-public class CreateTaskRequest
+public class UpdateTaskInputDto
 {
     [Required]
     [MaxLength(200)]
