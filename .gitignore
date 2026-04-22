@@ -1,0 +1,20 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+
+# .NET / backend
+backend/**/bin/
+backend/**/obj/
+backend/**/.vs/
+backend/**/Properties/launchSettings.json
+backend/.env
+
+# Logs
+*.log
