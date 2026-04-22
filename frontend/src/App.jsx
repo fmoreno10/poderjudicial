@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { USERS, nombreUsuario } from './data/users';
 import { TASK_STATUS, useTasks } from './hooks/useTasks';
 import './App.css';
 
@@ -116,15 +117,17 @@ function App() {
             </label>
 
             <label>
-              ID Usuario
-              <input
-                type="number"
-                min={1}
-                name="idUsuario"
-                value={form.idUsuario}
-                onChange={handleChange}
-                required
-              />
+              Usuario
+              <select name="idUsuario" value={form.idUsuario} onChange={handleChange} required>
+                {!USERS.some((u) => u.id === form.idUsuario) ? (
+                  <option value={form.idUsuario}>{nombreUsuario(form.idUsuario)}</option>
+                ) : null}
+                {USERS.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.nombre}
+                  </option>
+                ))}
+              </select>
             </label>
           </div>
 
@@ -168,7 +171,7 @@ function App() {
                 <h3>{task.titulo}</h3>
                 <p>{task.descripcion || 'Sin descripcion'}</p>
                 <small>
-                  Estado: {task.estado} | Usuario: {task.idUsuario}
+                  Estado: {task.estado} | Usuario: {nombreUsuario(task.idUsuario)}
                 </small>
               </div>
               <div className="actions">
